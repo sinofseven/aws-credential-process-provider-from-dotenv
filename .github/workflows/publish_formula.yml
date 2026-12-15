@@ -6,7 +6,29 @@ on:
       - published
 
 jobs:
+  check-latest:
+    if: ${{ !github.event.release.prerelease }}
+    runs-on: ubuntu-26.04
+    permissions:
+      contents: read
+    outputs:
+      is-latest: ${{ steps.release.outputs.is-latest }}
+    steps:
+      - name: Check if the published release is Latest
+        id: release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_NODE_ID: ${{ github.event.release.node_id }}
+        run: |
+          is_latest=$(gh api graphql \
+            -f "id=$RELEASE_NODE_ID" \
+            -f query='query($id: ID!) { node(id: $id) { ... on Release { isLatest } } }' \
+            --jq '.data.node.isLatest == true')
+          printf 'is-latest=%s\n' "$is_latest" >> "$GITHUB_OUTPUT"
+
   publish:
+    needs: check-latest
+    if: ${{ needs.check-latest.outputs.is-latest == 'true' }}
     runs-on: ubuntu-26.04
     permissions:
       id-token: write

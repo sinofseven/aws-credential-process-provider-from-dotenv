@@ -36,8 +36,13 @@ jobs:
           inputs: |
             {
               "name": "aws-credential-process-provider-from-dotenv",
+              "display_name": "aws-credential-process-provider-from-dotenv",
+              "file_name": "aws-credential-process-provider-from-dotenv.rb",
+              "class_name": "AwsCredentialProcessProviderFromDotenv",
+              "version": ${{ toJSON(github.event.release.tag_name) }},
               "description": "AWS credential provider from .env files for AWS CLI credential_process",
-              "license_name": "MIT",
+              "license": "MIT",
+              "bin_name": "aws-credential-process-provider-from-dotenv",
               "command_test": "--version",
               "jwt_token": "${{ steps.get-jwt-token.outputs.jwt-token }}"
             }
